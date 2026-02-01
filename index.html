@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GK Quiz - Vishnu's Quiz</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      max-width: 600px;
+      width: 100%;
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    .question {
+      font-size: 1.3em;
+      margin: 25px 0 15px;
+      font-weight: bold;
+    }
+    .option {
+      background: #ecf0f1;
+      padding: 14px;
+      margin: 10px 0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .option:hover {
+      background: #bdc3c7;
+    }
+    .option.selected {
+      background: #3498db;
+      color: white;
+    }
+    button {
+      background: #27ae60;
+      color: white;
+      border: none;
+      padding: 14px 30px;
+      font-size: 1.1em;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 20px auto;
+      display: block;
+    }
+    button:hover {
+      background: #219653;
+    }
+    #result {
+      text-align: center;
+      font-size: 1.4em;
+      margin-top: 30px;
+      font-weight: bold;
+    }
+    #progress {
+      text-align: center;
+      color: #7f8c8d;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>General Knowledge Quiz</h1>
+  <div id="progress">Question <span id="qnum">1</span> of <span id="total">0</span></div>
+  
+  <div id="quiz">
+    <div class="question" id="question"></div>
+    <div id="options"></div>
+    <button id="nextBtn" onclick="nextQuestion()">Next</button>
+  </div>
+  
+  <div id="result" style="display:none;"></div>
+</div>
+
+<script>
+  const questions = [
+    {
+      q: "What is the capital city of Tamil Nadu?",
+      options: ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli"],
+      ans: 0
+    },
+    {
+      q: "Which planet is known as the Red Planet?",
+      options: ["Venus", "Mars", "Jupiter", "Saturn"],
+      ans: 1
+    },
+    {
+      q: "Who wrote the Indian national anthem 'Jana Gana Mana'?",
+      options: ["Bankim Chandra", "Rabindranath Tagore", "Subhas Chandra Bose", "Mahatma Gandhi"],
+      ans: 1
+    },
+    {
+      q: "What is the largest ocean on Earth?",
+      options: ["Atlantic", "Indian", "Pacific", "Arctic"],
+      ans: 2
+    },
+    {
+      q: "Which gas do plants absorb from the atmosphere?",
+      options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"],
+      ans: 2
+    },
+    {
+      q: "In which year did India gain independence?",
+      options: ["1945", "1947", "1950", "1930"],
+      ans: 1
+    },
+    {
+      q: "What is the currency of Japan?",
+      options: ["Yuan", "Won", "Yen", "Ringgit"],
+      ans: 2
+    },
+    {
+      q: "Who is known as the 'Father of the Indian Constitution'?",
+      options: ["Jawaharlal Nehru", "B.R. Ambedkar", "Sardar Patel", "Rajendra Prasad"],
+      ans: 1
+    },
+    {
+      q: "Which is the longest river in the world?",
+      options: ["Amazon", "Nile", "Yangtze", "Mississippi"],
+      ans: 1
+    },
+    {
+      q: "What is the chemical symbol for Gold?",
+      options: ["Au", "Ag", "Fe", "Cu"],
+      ans: 0
+    },
+    {
+      q: "Which Indian state has the most population?",
+      options: ["Maharashtra", "Uttar Pradesh", "Bihar", "West Bengal"],
+      ans: 1
+    },
+    {
+      q: "Mount Everest is located in which mountain range?",
+      options: ["Andes", "Himalayas", "Rockies", "Alps"],
+      ans: 1
+    },
+    {
+      q: "Who painted the Mona Lisa?",
+      options: ["Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Michelangelo"],
+      ans: 2
+    },
+    {
+      q: "What gas makes up most of the Earth's atmosphere?",
+      options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Argon"],
+      ans: 1
+    },
+    {
+      q: "Which is the smallest continent by land area?",
+      options: ["Australia", "Europe", "Antarctica", "South America"],
+      ans: 0
+    },
+    // Add more questions here...
+  ];
+
+  let current = 0;
+  let score = 0;
+  let selected = -1;
+
+  const totalEl = document.getElementById("total");
+  const qnumEl  = document.getElementById("qnum");
+  const questionEl = document.getElementById("question");
+  const optionsEl = document.getElementById("options");
+  const nextBtn = document.getElementById("nextBtn");
+  const resultEl = document.getElementById("result");
+
+  totalEl.textContent = questions.length;
+
+  function loadQuestion() {
+    const q = questions[current];
+    questionEl.textContent = q.q;
+    qnumEl.textContent = current + 1;
+    optionsEl.innerHTML = "";
+
+    q.options.forEach((opt, i) => {
+      const div = document.createElement("div");
+      div.className = "option";
+      div.textContent = opt;
+      div.onclick = () => selectOption(i);
+      optionsEl.appendChild(div);
+    });
+
+    selected = -1;
+    nextBtn.textContent = current === questions.length - 1 ? "Submit" : "Next";
+  }
+
+  function selectOption(idx) {
+    if (selected !== -1) return;
+    selected = idx;
+    const opts = optionsEl.children;
+    for (let i = 0; i < opts.length; i++) {
+      opts[i].classList.toggle("selected", i === idx);
+    }
+  }
+
+  function nextQuestion() {
+    if (selected === -1) {
+      alert("Please select an option!");
+      return;
+    }
+
+    if (selected === questions[current].ans) {
+      score++;
+    }
+
+    current++;
+
+    if (current < questions.length) {
+      loadQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    document.getElementById("quiz").style.display = "none";
+    resultEl.style.display = "block";
+    resultEl.innerHTML = `
+      Quiz Completed!<br>
+      Your Score: ${score} / ${questions.length}<br>
+      (${((score / questions.length) * 100).toFixed(1)}%)
+    `;
+  }
+
+  // Start
+  loadQuestion();
+</script>
+
+</body>
+</html>
